@@ -1,0 +1,23 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust nightly
+        run: rustup toolchain install nightly --profile minimal -c rust-src -c llvm-tools-preview -t x86_64-unknown-none
+      - name: Derle
+        run: sh build.sh
+      - name: VDI uret
+        run: |
+          sudo apt-get update && sudo apt-get install -y qemu-utils
+          qemu-img convert -f raw -O vdi target/x86_64-unknown-none/release/kernel-uefi.img kernel.vdi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustux-image
+          path: |
+            kernel.vdi
+            target/x86_64-unknown-none/release/kernel-uefi.img
